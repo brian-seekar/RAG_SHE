@@ -1,0 +1,49 @@
+services:
+  db:
+    image: pgvector/pgvector:pg15
+    container_name: rag_db
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=rag_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - rag_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d rag_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: rag_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=rag_db
+      - DB_USER=user
+      - DB_PASSWORD=password
+    volumes:
+      - ./data:/app/data  # Mount your knowledge base documents
+      - ./.env:/app/.env   # Mount environment file
+    networks:
+      - rag_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data: {}
+
+networks:
+  rag_network:
+    driver: bridge

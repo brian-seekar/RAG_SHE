@@ -1,0 +1,20 @@
+# FastAPI and server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# LlamaIndex
+llama-index-core
+llama-index-embeddings-openai
+llama-index-llms-openai
+llama-index-vector-stores-postgres
+llama-index-agent-openai
+
+# Database
+psycopg2-binary
+
+# Environment and utilities
+python-dotenv
+pydantic
+
+# OpenAI
+openai
